@@ -3,6 +3,10 @@
 import { useState, useCallback } from 'react'
 import { Task, TaskStatus } from '@/types'
 import { getTasks, createTask, updateTask, deleteTask } from '@/lib/actions'
+import { Sidebar } from '@/components/sidebar'
+import { Header } from '@/components/header'
+import { StatsCards } from '@/components/stats-cards'
+import { TasksChart } from '@/components/tasks-chart'
 import { TaskList } from '@/components/task-list'
 import { TaskForm } from '@/components/task-form'
 import { DeleteDialog } from '@/components/delete-dialog'
@@ -26,20 +30,6 @@ export function Dashboard({ tasksPromise }: DashboardProps) {
     const updated = await getTasks()
     setTasks(updated)
   }, [])
-
-  const handleCreate = () => {
-    setEditingTask(null)
-    setShowForm(true)
-  }
-
-  const handleEdit = (task: Task) => {
-    setEditingTask(task)
-    setShowForm(true)
-  }
-
-  const handleDelete = (task: Task) => {
-    setDeletingTask(task)
-  }
 
   const handleSubmit = async (data: { title: string; status: TaskStatus; dueDate: string | null }) => {
     let result
@@ -74,16 +64,37 @@ export function Dashboard({ tasksPromise }: DashboardProps) {
 
   return (
     <div className="min-h-screen bg-slate-50">
-      <div className="max-w-3xl mx-auto p-6">
-        <div className="flex items-center justify-between mb-6">
-          <h1 className="text-2xl font-bold text-slate-900">Project Tasks</h1>
-          <Button onClick={handleCreate}>
-            <Plus className="w-4 h-4 mr-2" />
-            New Task
-          </Button>
-        </div>
+      <Sidebar />
+      
+      <div className="pl-64">
+        <Header />
+        
+        <main className="p-6">
+          {/* Page Header */}
+          <div className="flex items-center justify-between mb-6">
+            <div>
+              <h1 className="text-2xl font-bold text-slate-900">Dashboard Overview</h1>
+              <p className="text-slate-500 mt-1">Manage your tasks and track progress</p>
+            </div>
+            <Button onClick={() => { setEditingTask(null); setShowForm(true) }}>
+              <Plus className="w-4 h-4 mr-2" />
+              New Task
+            </Button>
+          </div>
 
-        <TaskList tasks={tasks} onEdit={handleEdit} onDelete={handleDelete} />
+          {/* Stats Cards */}
+          <StatsCards tasks={tasks} />
+
+          {/* Chart */}
+          <TasksChart tasks={tasks} />
+
+          {/* Task List */}
+          <TaskList 
+            tasks={tasks} 
+            onEdit={(task) => { setEditingTask(task); setShowForm(true) }}
+            onDelete={setDeletingTask}
+          />
+        </main>
       </div>
 
       {showForm && (
